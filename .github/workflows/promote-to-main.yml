@@ -1,0 +1,29 @@
+name: Promote qa to main
+
+on:
+  push:
+    branches: [qa]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: promote-qa
+  cancel-in-progress: false
+
+jobs:
+  open-promotion-pr:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # A personal access token is needed on purpose: pull requests opened with the default workflow
+      # token do not start CI, so the required checks would never run on the promotion pull request.
+      - name: Open the qa to main pull request
+        env:
+          GH_TOKEN: ${{ secrets.PROMOTION_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: ./scripts/open-promotion-pr.sh
