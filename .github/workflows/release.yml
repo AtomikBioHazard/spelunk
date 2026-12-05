@@ -1,0 +1,48 @@
+name: Release
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      # Only this job may write: it publishes the GitHub Release.
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify the tag may be released
+        run: ./scripts/verify-release.sh "$GITHUB_REF_NAME"
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y recoll python3-recoll lintian
+
+      - name: Run the tests
+        run: tests/run.sh
+
+      - name: Build the package
+        run: ./scripts/build-deb.sh --output-directory dist
+
+      - name: Check the package with lintian
+        run: lintian --fail-on warning --tag-display-limit 0 dist/*.deb
+
+      - name: Prepare the release files
+        run: |
+          (cd dist && sha256sum -- *.deb > SHA256SUMS)
+          ./scripts/release-notes.sh "${GITHUB_REF_NAME#v}" > dist/release-notes.md
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/*.deb dist/SHA256SUMS --verify-tag --title "$GITHUB_REF_NAME" --notes-file dist/release-notes.md
