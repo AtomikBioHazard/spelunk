@@ -82,6 +82,24 @@ create_path_without() {
   printf '%s' "$directory"
 }
 
+# Creates ${SANDBOX}/repo as an empty git repository on main, with copies of scripts/ and lib/, so a
+# script can be tested against history it controls. FIXTURE holds the repository path.
+init_fixture_repository() {
+  FIXTURE="${SANDBOX}/repo"
+  mkdir -p "$FIXTURE"
+  git -C "$FIXTURE" init -q -b main
+  git -C "$FIXTURE" config user.name "Test Author"
+  git -C "$FIXTURE" config user.email "test@example.com"
+  git -C "$FIXTURE" config commit.gpgsign false
+  cp -r "${REPO_ROOT}/scripts" "${REPO_ROOT}/lib" "${FIXTURE}/"
+}
+
+# Commits everything in the fixture repository with the message given as $1.
+commit_fixture() {
+  git -C "$FIXTURE" add -A
+  git -C "$FIXTURE" commit -q -m "$1"
+}
+
 run_test() {
   local test_name="$1"
   tests_run=$((tests_run + 1))
