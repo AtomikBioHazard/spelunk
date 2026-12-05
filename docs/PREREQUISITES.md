@@ -111,13 +111,14 @@ What is checked:
 - Shell: ShellCheck and shfmt (settings in `.shellcheckrc` and `.editorconfig`).
 - GitHub workflows (actionlint) and the Dependabot configuration (schema).
 - File hygiene: whitespace, line endings, YAML and TOML validity, executable bits, large files.
-- Secrets: private-key detection, plus `.gitignore` patterns for common secret files.
+- Secrets: private-key detection, plus `.gitignore` patterns for common secret files. The Secrets
+  workflow also scans the full git history with gitleaks.
 - Policy: no direct commits to `main`, `develop` or `qa`; an SPDX license identifier in every shell
   and Python file; no lint suppressions (`noqa`, `shellcheck disable`, per-file ignores).
 - Commit messages: Conventional Commits, single line, no body.
 
-The Lint workflow re-runs the same checks on every pull request and push; `--no-verify` only skips
-them locally. Hook and action versions are updated by Dependabot after a 14-day cooldown.
+The Lint workflow re-runs the same checks on every pull request and push, and checks the message
+of every commit in a pull request; `--no-verify` only skips them locally. Hook and action versions are updated by Dependabot after a 14-day cooldown.
 
 ## Tests
 
