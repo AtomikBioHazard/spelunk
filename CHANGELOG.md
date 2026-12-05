@@ -19,11 +19,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - `.deb` package build (`scripts/build-deb.sh`): reproducible, lintian-clean, with a man page and a Debian changelog converted from `CHANGELOG.md`.
 - Package workflow that builds and lints the `.deb` on every pull request and uploads it as an artifact.
 - Tests for the package and for the dependency installer.
+- Release pipeline: a promotion workflow that opens the `qa` to `main` pull request, and a Release workflow that verifies the tag, runs the tests, builds and lints the package and publishes a GitHub Release with the `.deb`, checksums and notes from the changelog.
+- Secrets workflow: a full-history scan with gitleaks, pinned by version and checksum.
+- Release scripts with tests: `release-notes.sh`, `verify-release.sh`, `open-promotion-pr.sh` and `check-commit-messages.sh`.
+- Release runbook (`docs/RELEASING.md`) and a description of the CI workflows in `docs/ARCHITECTURE.md`.
 
 ### Changed
 
 - The installer and the package dependencies read the runtime package list from one file, `packaging/runtime-packages.txt`.
 - The `spelunk-setup` security warning names the documentation path of the installed package.
+- Commit messages are checked by a tested script instead of inline workflow code, and the Dependabot exemption follows the author of the pull request, not the actor of the last push.
 
 ### Security
 
@@ -33,3 +38,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - `spelunk-setup` refuses to run as root, keeps its directories private and warns when an existing Recoll configuration would index hidden files.
 - The Recoll template excludes hidden entries and secret-bearing files, verified against a real index.
 - The package post-install script never touches home directories.
+- A release can only be published from a plain `vX.Y.Z` tag on `main` whose version matches `VERSION` and whose changelog section is dated.
+- The Release workflow has write access only in its publishing job, and every workflow action is pinned to a commit SHA.
+- Secret scanning uses the open-source gitleaks CLI pinned by checksum, not a commercially licensed action.
