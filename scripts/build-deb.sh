@@ -14,7 +14,6 @@ REPOSITORY_ROOT="$(cd "${SCRIPT_DIRECTORY}/.." && pwd)"
 readonly REPOSITORY_ROOT
 
 readonly PACKAGE_NAME="spelunk"
-readonly SEMVER_PATTERN='^[0-9]+\.[0-9]+\.[0-9]+$'
 readonly VERSION_SUFFIX_PATTERN='^[~+.0-9A-Za-z]*$'
 readonly EXECUTABLE_MODE=755
 readonly FILE_MODE=644
@@ -80,7 +79,7 @@ parse_arguments() {
 read_base_version() {
   local version
   version="$(tr -d '[:space:]' <"${REPOSITORY_ROOT}/VERSION")"
-  if [[ ! "$version" =~ $SEMVER_PATTERN ]]; then
+  if ! is_semver "$version"; then
     print_error "VERSION must look like X.Y.Z, found '${version}'"
     exit 1
   fi
