@@ -56,3 +56,34 @@ launcher. Showing them is planned for v0.2.0 (issue #17), together with the modu
 
 `tests/test_plugin_protocol.sh` runs the real plugin against a fake `recoll` module, so the protocol
 is tested without an index or a desktop.
+
+## Continuous integration and release
+
+The first four workflows run on pull requests and on pushes to `develop`, `qa` and `main`; branch
+protection requires the check named in the table.
+
+| Workflow | Required check | What it does |
+|---|---|---|
+| Lint | `pre-commit` | all pre-commit hooks, plus the commit messages of a pull request |
+| Test | `shell-tests` | `tests/run.sh` |
+| Package | `deb` | builds the `.deb`, checks it with lintian, uploads it as an artifact |
+| Secrets | `gitleaks` | scans the full git history with a pinned gitleaks |
+| Promote qa to main | none | after a push to `qa`, opens the `qa` to `main` pull request |
+| Release | none | on a `vX.Y.Z` tag: verify, test, build, lintian, publish the GitHub Release |
+
+The workflows are thin: the logic lives in scripts that are tested like any other code.
+
+| Script | Used by | Decides |
+|---|---|---|
+| `scripts/check-commit-messages.sh` | Lint | runs the commit-message hooks on every non-merge commit of a pull request |
+| `scripts/open-promotion-pr.sh` | Promote qa to main | opens the pull request unless one is open or `qa` has nothing new |
+| `scripts/verify-release.sh` | Release | whether a tag may be released (see `docs/RELEASING.md`) |
+| `scripts/release-notes.sh` | Release | extracts the dated changelog section used as the release notes |
+
+Dependabot pull requests are exempt from the commit-message check because their commits carry
+release notes in the body. The exemption follows the author of the pull request, which never
+changes, not the actor of the last push, which does.
+
+Secret scanning runs the open-source gitleaks CLI, pinned to a release and to the SHA-256 of its
+archive, instead of gitleaks-action, which is under a commercial licence and sends the repository
+owner and name to a licence service. The release procedure is in `docs/RELEASING.md`.
