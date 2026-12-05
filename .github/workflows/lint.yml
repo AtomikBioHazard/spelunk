@@ -35,15 +35,12 @@ jobs:
       - name: Run all checks
         run: pre-commit run --all-files --show-diff-on-failure
 
-      # Dependabot commits carry release notes in their body; they are squash-merged with the PR title only.
+      # Dependabot commits carry release notes in their body, so pull requests it opened are exempt;
+      # they are squash-merged with the PR title only. The exemption follows the author of the pull
+      # request, which never changes, and not the actor of the last push, which does.
       - name: Check commit messages
-        if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
+        if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          for commit in $(git rev-list --no-merges "${BASE_SHA}..${HEAD_SHA}"); do
-            git log -1 --format=%B "$commit" > "${RUNNER_TEMP}/commit-message"
-            echo "Checking ${commit}: $(git log -1 --format=%s "$commit")"
-            pre-commit run --hook-stage commit-msg --commit-msg-filename "${RUNNER_TEMP}/commit-message"
-          done
+        run: ./scripts/check-commit-messages.sh "$BASE_SHA" "$HEAD_SHA"
