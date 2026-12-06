@@ -23,6 +23,7 @@ readonly INDEXER_STARTUP_CHECK_SECONDS=2
 readonly PRIVATE_DIRECTORY_MODE=700
 readonly PRIVATE_FILE_MODE=600
 readonly HIDDEN_ENTRIES_EXCLUDED_REGEX='(=|[[:space:]])\.\*([[:space:]]|$)'
+readonly KEEP_RUNNING_FLAG_REGEX='[[:space:]]-[a-zA-Z]*x[a-zA-Z]*([[:space:]]|$)'
 readonly LAUNCHER_RESTART_COMMAND="pkill -x cosmic-launcher; pkill -x pop-launcher"
 
 should_enable_autostart=true
@@ -128,6 +129,19 @@ install_recoll_config() {
   print_step "Installed Recoll configuration template"
 }
 
+autostart_entry_keeps_indexer_running() {
+  grep -E '^Exec=' "$AUTOSTART_FILE" | grep -qE "$KEEP_RUNNING_FLAG_REGEX"
+}
+
+warn_if_autostart_indexer_may_exit() {
+  if autostart_entry_keeps_indexer_running; then
+    return 0
+  fi
+  print_warning "Your autostart entry does not run the indexer with -x."
+  print_warning "Without -x, Recoll's real-time monitor exits on its own when it cannot see an X11 session (common on Wayland), and indexing silently stops."
+  print_warning "To fix it: add -x to the Exec line of ${AUTOSTART_FILE}, then run: pkill -x recollindex; spelunk-setup"
+}
+
 install_autostart_entry() {
   if [[ "$should_enable_autostart" != true ]]; then
     print_step "Skipping autostart entry (--no-autostart)"
@@ -135,6 +149,7 @@ install_autostart_entry() {
   fi
   if [[ -f "$AUTOSTART_FILE" ]]; then
     print_step "Keeping your existing autostart entry"
+    warn_if_autostart_indexer_may_exit
     return 0
   fi
   install -d "$AUTOSTART_DIRECTORY"

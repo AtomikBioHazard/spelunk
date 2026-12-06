@@ -51,6 +51,11 @@ write_user_config() {
   printf '%s\n' "$1" >"${HOME}/.recoll/recoll.conf"
 }
 
+write_autostart_entry() {
+  mkdir -p "${HOME}/.config/autostart"
+  printf '%s\n' "$1" >"${HOME}/.config/autostart/recollindex.desktop"
+}
+
 test_help_exits_successfully() {
   create_sandbox
   run_setup --help
@@ -122,6 +127,61 @@ test_removing_hidden_entries_from_the_defaults_does_not_count_as_excluding_them(
   write_user_config 'skippedNames- = .*'
   run_setup --no-indexer --no-autostart
   assert_contains "$setup_output" "does not exclude hidden files" "still warns"
+}
+
+test_an_existing_autostart_entry_without_x_is_kept_and_warned_about() {
+  create_sandbox
+  write_autostart_entry 'Exec=recollindex -w 60 -m'
+  run_setup --no-indexer
+  assert_equals 0 "$setup_exit_code" "setup succeeds: ${setup_output}"
+  assert_equals 'Exec=recollindex -w 60 -m' "$(cat "${HOME}/.config/autostart/recollindex.desktop")" "the entry is untouched"
+  assert_contains "$setup_output" "does not run the indexer with -x" "warns about the missing flag"
+  assert_contains "$setup_output" "pkill -x recollindex; spelunk-setup" "says how to apply the fix"
+}
+
+test_an_existing_autostart_entry_with_x_gives_no_warning() {
+  create_sandbox
+  write_autostart_entry 'Exec=recollindex -w 60 -m -x'
+  run_setup --no-indexer
+  assert_not_contains "$setup_output" "does not run the indexer with -x" "no warning"
+}
+
+test_a_clustered_x_flag_counts() {
+  create_sandbox
+  write_autostart_entry 'Exec=recollindex -w 60 -mx'
+  run_setup --no-indexer
+  assert_not_contains "$setup_output" "does not run the indexer with -x" "-mx contains the flag"
+}
+
+test_an_x_inside_a_path_is_not_the_flag() {
+  create_sandbox
+  write_autostart_entry 'Exec=/opt/tool-x/recollindex -w 60 -m'
+  run_setup --no-indexer
+  assert_contains "$setup_output" "does not run the indexer with -x" "only a real flag counts"
+}
+
+test_an_autostart_entry_without_an_exec_line_is_warned_about() {
+  create_sandbox
+  write_autostart_entry '[Desktop Entry]
+Name=Recoll real time indexer'
+  run_setup --no-indexer
+  assert_equals 0 "$setup_exit_code" "setup still succeeds: ${setup_output}"
+  assert_contains "$setup_output" "does not run the indexer with -x" "a missing Exec line is not silently accepted"
+}
+
+test_an_x_outside_the_exec_line_does_not_count() {
+  create_sandbox
+  write_autostart_entry 'Comment=restart the indexer with -x some day
+Exec=recollindex -w 60 -m'
+  run_setup --no-indexer
+  assert_contains "$setup_output" "does not run the indexer with -x" "only the Exec line decides"
+}
+
+test_no_warning_about_the_autostart_entry_when_autostart_is_declined() {
+  create_sandbox
+  write_autostart_entry 'Exec=recollindex -w 60 -m'
+  run_setup --no-indexer --no-autostart
+  assert_not_contains "$setup_output" "does not run the indexer with -x" "the entry is not looked at"
 }
 
 test_comment_only_config_is_replaced_by_the_template() {
@@ -197,6 +257,13 @@ run_test test_existing_settings_are_kept_and_hidden_entries_warned_about
 run_test test_hidden_entries_excluded_on_a_continuation_line_gives_no_warning
 run_test test_a_pattern_that_only_ends_in_wildcard_does_not_count_as_hidden_entries
 run_test test_removing_hidden_entries_from_the_defaults_does_not_count_as_excluding_them
+run_test test_an_existing_autostart_entry_without_x_is_kept_and_warned_about
+run_test test_an_existing_autostart_entry_with_x_gives_no_warning
+run_test test_a_clustered_x_flag_counts
+run_test test_an_x_inside_a_path_is_not_the_flag
+run_test test_an_autostart_entry_without_an_exec_line_is_warned_about
+run_test test_an_x_outside_the_exec_line_does_not_count
+run_test test_no_warning_about_the_autostart_entry_when_autostart_is_declined
 run_test test_comment_only_config_is_replaced_by_the_template
 run_test test_loose_directory_permissions_are_tightened
 run_test test_second_run_changes_nothing
