@@ -48,6 +48,7 @@ Recoll settings yet; an existing configuration is never overwritten. It also:
 
 - warns when your existing configuration does not exclude hidden files and directories (see
   Security);
+- warns when an existing autostart entry does not run the indexer with `-x` (see below);
 - makes `~/.recoll` private to your user (mode 700);
 - enables the real-time indexer at login and starts it, logging to
   `~/.local/state/spelunk/indexer.log`.
@@ -56,6 +57,9 @@ Options: `--no-autostart`, `--no-indexer`, `--help`.
 
 The autostart entry runs `recollindex -w 60 -m -x`. Without `-x`, Recoll's real-time monitor exits
 on its own when it cannot see an X11 session; on Pop!_OS 24.04 it exited within seconds in tests.
+If you already have an autostart entry without `-x` (for example one created from the Recoll
+window), `spelunk-setup` keeps it and warns. Add `-x` to its `Exec` line, then run
+`pkill -x recollindex; spelunk-setup`.
 
 `data/recoll.conf.template` is the single source of truth for what is indexed: the home directory,
 minus hidden entries, build and dependency folders, and files that usually hold secrets.

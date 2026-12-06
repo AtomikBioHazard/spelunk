@@ -16,6 +16,8 @@ It makes \fI~/.recoll\fR private to your user, enables the real\-time indexer at
 .PP
 When an existing Recoll configuration does not exclude hidden files and directories, it warns you,
 because their text, which can include keys and tokens, would appear in launcher results.
+It also warns when an existing autostart entry does not run the indexer with \fB\-x\fR, because the
+indexer then exits on its own on Wayland desktops, which have no X11 session for it to watch.
 .SH OPTIONS
 .TP
 .B \-\-no\-autostart
