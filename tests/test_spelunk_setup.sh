@@ -111,6 +111,7 @@ test_existing_settings_are_kept_and_hidden_entries_warned_about() {
   assert_equals 0 "$setup_exit_code" "setup succeeds"
   assert_equals "topdirs = ~/notes" "$(cat "${HOME}/.recoll/recoll.conf")" "existing config is untouched"
   assert_contains "$setup_output" "does not exclude hidden files" "warns about hidden entries"
+  assert_contains "$setup_output" "Security section of /usr/share/doc/spelunk/README.md" "points to the installed security notes"
 }
 
 test_hidden_entries_excluded_on_a_continuation_line_gives_no_warning() {
