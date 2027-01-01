@@ -105,8 +105,10 @@ read_skipped_names_settings() {
     grep -E '^[[:space:]]*skippedNames\+?[[:space:]]*=' || true
 }
 
+# grep -q stops at the first match, so it reads a process substitution and not a pipe: with a pipe,
+# its producer can die of SIGPIPE and turn a match into a failed pipeline.
 config_excludes_hidden_entries() {
-  read_skipped_names_settings | grep -qE "$HIDDEN_ENTRIES_EXCLUDED_REGEX"
+  grep -qE "$HIDDEN_ENTRIES_EXCLUDED_REGEX" < <(read_skipped_names_settings)
 }
 
 warn_if_hidden_entries_are_indexed() {
@@ -130,7 +132,7 @@ install_recoll_config() {
 }
 
 autostart_entry_keeps_indexer_running() {
-  grep -E '^Exec=' "$AUTOSTART_FILE" | grep -qE "$KEEP_RUNNING_FLAG_REGEX"
+  grep -qE "$KEEP_RUNNING_FLAG_REGEX" < <(grep -E '^Exec=' "$AUTOSTART_FILE")
 }
 
 warn_if_autostart_indexer_may_exit() {
