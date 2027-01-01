@@ -122,7 +122,14 @@ What is checked:
 - Commit messages: Conventional Commits, single line, no body.
 
 The Lint workflow re-runs the same checks on every pull request and push, and checks the message
-of every commit in a pull request; `--no-verify` only skips them locally. Hook and action versions are updated by Dependabot after a 14-day cooldown.
+of every commit in a pull request; `--no-verify` only skips them locally.
+
+**Hook pins.** Hooks are pinned by full commit SHA, with the tag kept in a `# frozen:` comment, so a
+tag moved upstream cannot change what runs. The SHA is what runs and the comment is what a reviewer
+reads, so `scripts/check-hook-pins.sh` (run by the Lint workflow) verifies that every external hook
+is pinned by a full SHA, has the comment, and that the tag still points at that commit. To update by
+hand, use `pre-commit autoupdate --freeze`. Dependabot updates the SHA and the comment together
+(checked in a throwaway repository) after a 14-day cooldown, as it does for the action versions.
 
 ## Tests
 

@@ -64,7 +64,7 @@ protection requires the check named in the table.
 
 | Workflow | Required check | What it does |
 |---|---|---|
-| Lint | `pre-commit` | all pre-commit hooks, plus the commit messages of a pull request |
+| Lint | `pre-commit` | all pre-commit hooks, the commit messages of a pull request, and the hook pin check |
 | Test | `shell-tests` | `tests/run.sh` |
 | Package | `deb` | builds the `.deb`, checks it with lintian, uploads it as an artifact |
 | Secrets | `gitleaks` | scans the full git history with a pinned gitleaks |
@@ -76,6 +76,7 @@ The workflows are thin: the logic lives in scripts that are tested like any othe
 | Script | Used by | Decides |
 |---|---|---|
 | `scripts/check-commit-messages.sh` | Lint | runs the commit-message hooks on every non-merge commit of a pull request |
+| `scripts/check-hook-pins.sh` | Lint | whether every hook is pinned by a full commit SHA that matches its `# frozen:` tag |
 | `scripts/open-promotion-pr.sh` | Promote qa to main | opens the pull request unless one is open or `qa` has nothing new |
 | `scripts/verify-release.sh` | Release | whether a tag may be released (see `docs/RELEASING.md`) |
 | `scripts/release-notes.sh` | Release | extracts the dated changelog section used as the release notes |
