@@ -67,7 +67,7 @@ protection requires the check named in the table.
 | Lint | `pre-commit` | all pre-commit hooks, the commit messages of a pull request, and the hook pin check |
 | Test | `shell-tests` | `tests/run.sh` |
 | Package | `deb` | builds the `.deb`, checks it with lintian, uploads it as an artifact |
-| Secrets | `gitleaks` | scans the full git history with a pinned gitleaks |
+| Secrets | `gitleaks` | scans the full git history with the official gitleaks image, pinned by digest |
 | Promote qa to main | none | after a push to `qa`, opens the `qa` to `main` pull request |
 | Release | none | on a `vX.Y.Z` tag: verify, test, build, lintian, publish the GitHub Release |
 
@@ -76,6 +76,7 @@ The workflows are thin: the logic lives in scripts that are tested like any othe
 | Script | Used by | Decides |
 |---|---|---|
 | `scripts/check-commit-messages.sh` | Lint | runs the commit-message hooks on every non-merge commit of a pull request |
+| `scripts/run-gitleaks.sh` | Secrets | scans the full history with the pinned image; refuses an image not pinned by tag and digest |
 | `scripts/check-hook-pins.sh` | Lint | whether every hook is pinned by a full commit SHA that matches its `# frozen:` tag |
 | `scripts/open-promotion-pr.sh` | Promote qa to main | opens the pull request unless one is open or `qa` has nothing new |
 | `scripts/verify-release.sh` | Release | whether a tag may be released (see `docs/RELEASING.md`) |
@@ -85,6 +86,8 @@ Dependabot pull requests are exempt from the commit-message check because their 
 release notes in the body. The exemption follows the author of the pull request, which never
 changes, not the actor of the last push, which does.
 
-Secret scanning runs the open-source gitleaks CLI, pinned to a release and to the SHA-256 of its
-archive, instead of gitleaks-action, which is under a commercial licence and sends the repository
-owner and name to a licence service. The release procedure is in `docs/RELEASING.md`.
+Secret scanning runs the official open-source gitleaks image instead of gitleaks-action, which is
+under a commercial licence and sends the repository owner and name to a licence service. The image
+is pinned by tag and digest in `tools/gitleaks/Dockerfile`, a version manifest that is never built:
+Dependabot's docker ecosystem updates the tag and the digest together, after its 14-day cooldown, and
+`scripts/run-gitleaks.sh` refuses an image that is not pinned by both. The release procedure is in `docs/RELEASING.md`.

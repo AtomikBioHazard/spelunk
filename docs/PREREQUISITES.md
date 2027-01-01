@@ -116,7 +116,9 @@ What is checked:
 - GitHub workflows (actionlint) and the Dependabot configuration (schema).
 - File hygiene: whitespace, line endings, YAML and TOML validity, executable bits, large files.
 - Secrets: private-key detection, plus `.gitignore` patterns for common secret files. The Secrets
-  workflow also scans the full git history with gitleaks.
+  workflow also scans the full git history with gitleaks; `./scripts/run-gitleaks.sh` runs the same
+  scan locally (it needs Docker). The scanner image is pinned by tag and digest in
+  `tools/gitleaks/Dockerfile` and updated by Dependabot.
 - Policy: no direct commits to `main`, `develop` or `qa`; an SPDX license identifier in every shell
   and Python file; no lint suppressions (`noqa`, `shellcheck disable`, per-file ignores).
 - Commit messages: Conventional Commits, single line, no body.
