@@ -35,6 +35,10 @@ jobs:
       - name: Run all checks
         run: pre-commit run --all-files --show-diff-on-failure
 
+      # The commit SHA is what runs and the comment is what reviewers read: they must agree.
+      - name: Check that the hook pins match their tags
+        run: ./scripts/check-hook-pins.sh
+
       # Dependabot commits carry release notes in their body, so pull requests it opened are exempt;
       # they are squash-merged with the PR title only. The exemption follows the author of the pull
       # request, which never changes, and not the actor of the last push, which does.
