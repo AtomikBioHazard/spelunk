@@ -91,7 +91,7 @@ init_fixture_repository() {
   git -C "$FIXTURE" config user.name "Test Author"
   git -C "$FIXTURE" config user.email "test@example.com"
   git -C "$FIXTURE" config commit.gpgsign false
-  cp -r "${REPO_ROOT}/scripts" "${REPO_ROOT}/lib" "${FIXTURE}/"
+  cp -R "${REPO_ROOT}/scripts" "${REPO_ROOT}/lib" "${FIXTURE}/"
 }
 
 # Commits everything in the fixture repository with the message given as $1.
