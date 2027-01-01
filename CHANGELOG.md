@@ -20,7 +20,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - Package workflow that builds and lints the `.deb` on every pull request and uploads it as an artifact.
 - Tests for the package and for the dependency installer.
 - Release pipeline: a promotion workflow that opens the `qa` to `main` pull request, and a Release workflow that verifies the tag, runs the tests, builds and lints the package and publishes a GitHub Release with the `.deb`, checksums and notes from the changelog.
-- Secrets workflow: a full-history scan with gitleaks, pinned by version and checksum.
+- Secrets workflow: a full-history scan with gitleaks.
+- `scripts/run-gitleaks.sh` with tests: the same scan locally or in CI, refusing an image that is not pinned by tag and digest.
 - Release scripts with tests: `release-notes.sh`, `verify-release.sh`, `open-promotion-pr.sh` and `check-commit-messages.sh`.
 - Release runbook (`docs/RELEASING.md`) and a description of the CI workflows in `docs/ARCHITECTURE.md`.
 - `spelunk-setup` warns when an existing autostart entry does not run the indexer with `-x`, because the indexer then exits on its own on Wayland.
@@ -31,6 +32,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - The installer and the package dependencies read the runtime package list from one file, `packaging/runtime-packages.txt`.
 - The `spelunk-setup` security warning names the documentation path of the installed package.
 - Pre-commit hooks are pinned by commit SHA with the tag kept in a `# frozen:` comment; Dependabot updates both together.
+- The gitleaks scanner is pinned in `tools/gitleaks/Dockerfile` and updated by Dependabot, replacing a checksum-pinned download that could only be updated by hand.
 - Commit messages are checked by a tested script instead of inline workflow code, and the Dependabot exemption follows the author of the pull request, not the actor of the last push.
 
 ### Security
@@ -43,5 +45,5 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - The package post-install script never touches home directories.
 - A release can only be published from a plain `vX.Y.Z` tag on `main` whose version matches `VERSION` and whose changelog section is dated.
 - The Release workflow has write access only in its publishing job, and every workflow action is pinned to a commit SHA.
-- Secret scanning uses the open-source gitleaks CLI pinned by checksum, not a commercially licensed action.
+- Secret scanning uses the official open-source gitleaks image, pinned by tag and digest, not a commercially licensed action.
 - Hooks can no longer change through a tag moved upstream, and a pin whose comment does not match its commit fails CI.
