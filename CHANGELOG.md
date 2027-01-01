@@ -24,11 +24,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - Release scripts with tests: `release-notes.sh`, `verify-release.sh`, `open-promotion-pr.sh` and `check-commit-messages.sh`.
 - Release runbook (`docs/RELEASING.md`) and a description of the CI workflows in `docs/ARCHITECTURE.md`.
 - `spelunk-setup` warns when an existing autostart entry does not run the indexer with `-x`, because the indexer then exits on its own on Wayland.
+- Hook pin check (`scripts/check-hook-pins.sh`) with tests, run by the Lint workflow: every hook must be pinned by a full commit SHA whose `# frozen:` tag still points at it.
 
 ### Changed
 
 - The installer and the package dependencies read the runtime package list from one file, `packaging/runtime-packages.txt`.
 - The `spelunk-setup` security warning names the documentation path of the installed package.
+- Pre-commit hooks are pinned by commit SHA with the tag kept in a `# frozen:` comment; Dependabot updates both together.
 - Commit messages are checked by a tested script instead of inline workflow code, and the Dependabot exemption follows the author of the pull request, not the actor of the last push.
 
 ### Security
@@ -42,3 +44,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - A release can only be published from a plain `vX.Y.Z` tag on `main` whose version matches `VERSION` and whose changelog section is dated.
 - The Release workflow has write access only in its publishing job, and every workflow action is pinned to a commit SHA.
 - Secret scanning uses the open-source gitleaks CLI pinned by checksum, not a commercially licensed action.
+- Hooks can no longer change through a tag moved upstream, and a pin whose comment does not match its commit fails CI.
