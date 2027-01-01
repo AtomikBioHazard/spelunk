@@ -60,7 +60,9 @@ is tested without an index or a desktop.
 ## Continuous integration and release
 
 The first four workflows run on pull requests and on pushes to `develop`, `qa` and `main`; branch
-protection requires the check named in the table.
+protection requires the check named in the table. The required checks are listed in
+`.github/required-checks.txt`, and `tests/test_protect_branches.sh` keeps that list equal to the job
+ids of the workflows that run on pull requests.
 
 | Workflow | Required check | What it does |
 |---|---|---|
@@ -81,6 +83,7 @@ The workflows are thin: the logic lives in scripts that are tested like any othe
 | `scripts/open-promotion-pr.sh` | Promote qa to main | opens the pull request unless one is open or `qa` has nothing new |
 | `scripts/verify-release.sh` | Release | whether a tag may be released (see `docs/RELEASING.md`) |
 | `scripts/release-notes.sh` | Release | extracts the dated changelog section used as the release notes |
+| `scripts/protect-branches.sh` | the maintainer, once | applies the branch protection and the immutable release tags (see `docs/RELEASING.md`) |
 
 Dependabot pull requests are exempt from the commit-message check because their commits carry
 release notes in the body. The exemption follows the author of the pull request, which never

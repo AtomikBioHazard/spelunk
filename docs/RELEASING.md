@@ -3,9 +3,27 @@
 ## One-time repository setup
 
 1. **Branch protection and tag rules.** `develop`, `qa` and `main` require a pull request and the
-   checks `pre-commit`, `shell-tests`, `deb` and `gitleaks`; release tags (`v*`) cannot be moved or
-   deleted. The maintainer applies this with a setup script (see issue #9, which moves it into this
-   repository as `scripts/protect-branches.sh`).
+   checks listed in `.github/required-checks.txt` (`pre-commit`, `shell-tests`, `deb` and
+   `gitleaks`), for administrators too, with no force pushes and no deletion; release tags (`v*`)
+   cannot be moved or deleted. Apply it with `gh` logged in as the administrator of the repository
+   (see `docs/PREREQUISITES.md`):
+
+   ```bash
+   scripts/protect-branches.sh --dry-run   # shows what would be sent, changes nothing
+   scripts/protect-branches.sh
+   ```
+
+   The script takes the repository from the current clone (or `--repository OWNER/NAME`) and is safe
+   to run again. Check the result with:
+
+   ```bash
+   gh api repos/OWNER/REPO/branches/develop/protection/required_status_checks --jq '.contexts'
+   ```
+
+   The names in `.github/required-checks.txt` are the job ids of the workflows: a name that no job
+   reports would block every merge. When a pull request adds or renames a workflow job that runs on
+   pull requests, it changes that file too (a test fails otherwise). Run the script again after
+   that pull request is merged, so that the new check is enforced.
 2. **The promotion token.** Create a fine-grained personal access token limited to this repository
    (Pull requests: read and write, Contents: read, Metadata: read) and store it as the secret
    `PROMOTION_TOKEN`:
