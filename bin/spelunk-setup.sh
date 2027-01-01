@@ -25,6 +25,7 @@ readonly PRIVATE_FILE_MODE=600
 readonly HIDDEN_ENTRIES_EXCLUDED_REGEX='(=|[[:space:]])\.\*([[:space:]]|$)'
 readonly KEEP_RUNNING_FLAG_REGEX='[[:space:]]-[a-zA-Z]*x[a-zA-Z]*([[:space:]]|$)'
 readonly LAUNCHER_RESTART_COMMAND="pkill -x cosmic-launcher; pkill -x pop-launcher"
+readonly INSTALLED_README_FILE="/usr/share/doc/spelunk/README.md"
 
 should_enable_autostart=true
 should_start_indexer=true
@@ -118,7 +119,7 @@ warn_if_hidden_entries_are_indexed() {
   print_warning "Your Recoll configuration does not exclude hidden files and directories (.*)."
   print_warning "They can hold SSH keys, tokens and .env files, and their text would appear in launcher results."
   print_warning "To fix it: add '.*' to skippedNames, stop the indexer (pkill -x recollindex), run recollindex -z, then run spelunk-setup again."
-  print_warning "Details: Security section of PREREQUISITES.md (/usr/share/doc/spelunk/ once installed, docs/ in the repository)."
+  print_warning "Details: the Security section of ${INSTALLED_README_FILE}"
 }
 
 install_recoll_config() {
