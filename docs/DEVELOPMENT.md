@@ -1,11 +1,15 @@
-# Prerequisites
+# Development
 
-## Runtime
+How to set up a machine for developing spelunk, and how to build, lint and test it. To use spelunk,
+see `README.md`. The rules for contributing are in `CONTRIBUTING.md`, the design in
+`docs/ARCHITECTURE.md` and the release procedure in `docs/RELEASING.md`.
+
+## Runtime packages
 
 The packages Spelunk needs at runtime are listed in `packaging/runtime-packages.txt`, the single
 source of truth: the installer installs them and the package declares them as its dependencies.
 
-## Development
+## Development tools
 
 Run `./scripts/install-dev-deps.sh` on Pop!_OS. It installs the runtime packages plus the
 development tools listed in `DEVELOPMENT_PACKAGES` in the same script.
@@ -31,68 +35,13 @@ spelunk-setup
 If you used an earlier development copy of the plugin, remove it first, or every result appears
 twice: `rm -rf ~/.local/share/pop-launcher/plugins/recoll-inside-search`
 
-## Recoll configuration
+## The Recoll configuration template
 
-After installing the package, run `spelunk-setup` once, as your normal user (never as root):
-
-```bash
-spelunk-setup
-```
-
-Paths such as `data/recoll.conf.template` are relative to the repository. Once the package is
-installed, the same files are under `/usr/lib/spelunk/`, for example
-`/usr/lib/spelunk/data/recoll.conf.template`.
-
-It installs the Recoll configuration from `data/recoll.conf.template`, but only when you have no
-Recoll settings yet; an existing configuration is never overwritten. It also:
-
-- warns when your existing configuration does not exclude hidden files and directories (see
-  Security);
-- warns when an existing autostart entry does not run the indexer with `-x` (see below);
-- makes `~/.recoll` private to your user (mode 700);
-- enables the real-time indexer at login and starts it, logging to
-  `~/.local/state/spelunk/indexer.log`.
-
-Options: `--no-autostart`, `--no-indexer`, `--help`.
-
-The autostart entry runs `recollindex -w 60 -m -x`. Without `-x`, Recoll's real-time monitor exits
-on its own when it cannot see an X11 session; on Pop!_OS 24.04 it exited within seconds in tests.
-If you already have an autostart entry without `-x` (for example one created from the Recoll
-window), `spelunk-setup` keeps it and warns. Add `-x` to its `Exec` line, then run
-`pkill -x recollindex; spelunk-setup`.
-
-`data/recoll.conf.template` is the single source of truth for what is indexed: the home directory,
-minus hidden entries, build and dependency folders, and files that usually hold secrets.
-`skippedPaths` is empty on purpose, so external drives under `/media` are indexed.
-
-## Manual equivalent
-
-1. Run `recoll` once and copy the exclusions from `data/recoll.conf.template` into
-   Preferences → Index configuration.
-2. Open Preferences → Indexing schedule → Real time indexing, then enable both
-   "Start indexing daemon with my desktop session" and "also start indexing daemon right now".
-
-## Security
-
-Recoll stores the extracted text of every indexed document in `~/.recoll/xapiandb`, and Spelunk
-shows matching text snippets in the launcher. Anything indexed can therefore appear on screen
-(screen sharing, shoulder surfing) and is readable from the index itself.
-
-- Keep the exclusions from `data/recoll.conf.template`. Tested against a real index, stock Recoll
-  indexes `.env` files, `.asc` files, KeePass files and extensionless private keys such as
-  `id_rsa`, plus everything inside hidden directories.
-- Exclusions match file names only: a private key saved as `backup_key` is still indexed. Keep
-  secrets out of indexed directories.
-- Keep the index private: `chmod 700 ~/.recoll` (`spelunk-setup` does this).
-- After changing exclusions, rebuild the index so already-indexed secrets are purged. While the
-  real-time indexer runs, `recollindex -z` fails ("Can't become exclusive indexer"), so stop it
-  first, rebuild (this can take a long time on a large home directory), then start it again:
-
-  ```bash
-  pkill -x recollindex
-  recollindex -z
-  spelunk-setup
-  ```
+`data/recoll.conf.template` is the single source of truth for what is indexed. `spelunk-setup`
+installs it only when the user has no Recoll settings yet. The user-facing explanation (what is
+indexed, what is excluded and why) is the Security section of `README.md`, which is also shipped in
+the package: when you change an exclusion, change the template, that section and
+`tests/test_recoll_template.sh` (it runs against a real index) together.
 
 ## Linting and checks
 

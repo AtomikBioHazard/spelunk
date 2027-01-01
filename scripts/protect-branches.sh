@@ -78,7 +78,7 @@ parse_arguments() {
 
 verify_gh_is_installed() {
   if ! command -v gh >/dev/null; then
-    print_error "The gh CLI is not installed. Run: sudo apt install gh && gh auth login (see docs/PREREQUISITES.md)"
+    print_error "The gh CLI is not installed. Run: sudo apt install gh && gh auth login (see docs/DEVELOPMENT.md)"
     exit 1
   fi
 }

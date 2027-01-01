@@ -20,7 +20,6 @@ readonly EXPECTED_FILES=(
   "-rw-r--r-- ./usr/lib/pop-launcher/plugins/spelunk/plugin.ron"
   "-rwxr-xr-x ./usr/lib/pop-launcher/plugins/spelunk/search_bridge.py"
   "-rw-r--r-- ./usr/share/doc/spelunk/README.md"
-  "-rw-r--r-- ./usr/share/doc/spelunk/PREREQUISITES.md"
   "-rw-r--r-- ./usr/share/doc/spelunk/copyright"
   "-rw-r--r-- ./usr/share/doc/spelunk/changelog.gz"
   "-rw-r--r-- ./usr/share/man/man1/spelunk-setup.1.gz"

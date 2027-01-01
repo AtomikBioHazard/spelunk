@@ -6,7 +6,7 @@
    checks listed in `.github/required-checks.txt` (`pre-commit`, `shell-tests`, `deb` and
    `gitleaks`), for administrators too, with no force pushes and no deletion; release tags (`v*`)
    cannot be moved or deleted. Apply it with `gh` logged in as the administrator of the repository
-   (see `docs/PREREQUISITES.md`):
+   (see `docs/DEVELOPMENT.md`):
 
    ```bash
    scripts/protect-branches.sh --dry-run   # shows what would be sent, changes nothing

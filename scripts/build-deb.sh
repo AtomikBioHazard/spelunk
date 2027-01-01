@@ -46,7 +46,6 @@ declare -A -r INSTALLED_FILES=(
   ["${PLUGIN_DIRECTORY}/plugin.ron"]="${FILE_MODE}:plugin/plugin.ron"
   ["${PLUGIN_DIRECTORY}/search_bridge.py"]="${EXECUTABLE_MODE}:plugin/search_bridge.py"
   ["${DOCUMENTATION_DIRECTORY}/README.md"]="${FILE_MODE}:README.md"
-  ["${DOCUMENTATION_DIRECTORY}/PREREQUISITES.md"]="${FILE_MODE}:docs/PREREQUISITES.md"
   ["${DOCUMENTATION_DIRECTORY}/copyright"]="${FILE_MODE}:LICENSE"
 )
 
