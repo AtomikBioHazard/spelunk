@@ -12,12 +12,17 @@ resolved path and runs identically from a checkout and from the installed packag
 | `data/` | `/usr/lib/spelunk/data/` |
 | `plugin/` | `/usr/lib/pop-launcher/plugins/spelunk/` |
 | `packaging/spelunk-setup.1` | `/usr/share/man/man1/spelunk-setup.1.gz` |
-| `README.md`, `docs/PREREQUISITES.md` | `/usr/share/doc/spelunk/` |
+| `README.md` | `/usr/share/doc/spelunk/README.md` |
 | `LICENSE` | `/usr/share/doc/spelunk/copyright` |
 | `CHANGELOG.md` | `/usr/share/doc/spelunk/changelog.gz`, converted to Debian format (see below) |
 
 Scripts resolve symlinks (`readlink -f`) before locating `../lib` and `../data`. Keep that when
 adding scripts, and update this table whenever the layout changes.
+
+**Documentation is split by reader.** `README.md` is the user guide and the only document the package
+ships, so it must not mention repository paths such as `docs/` or `scripts/` (it gives installed
+paths instead) or link to files by relative path; `tests/test_documentation.sh` enforces both.
+`CONTRIBUTING.md` and everything in `docs/` are for developers and stay in the repository.
 
 ## Package build
 

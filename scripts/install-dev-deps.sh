@@ -49,4 +49,4 @@ install_packages() {
 
 verify_supported_system
 install_packages
-printf 'Dependencies installed. See docs/PREREQUISITES.md for the Recoll configuration.\n'
+printf 'Dependencies installed. See docs/DEVELOPMENT.md for building and testing.\n'
