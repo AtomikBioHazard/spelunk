@@ -13,6 +13,7 @@ readonly AUTOSTART_TEMPLATE="${REPO_ROOT}/data/recollindex.desktop"
 readonly PRIVATE_DIRECTORY_MODE=700
 readonly PRIVATE_FILE_MODE=600
 readonly ROOT_USER_ID=0
+readonly OVERSIZED_VALUE_BYTES=300000
 
 create_sandbox() {
   SANDBOX="$(mktemp -d)"
@@ -54,6 +55,12 @@ write_user_config() {
 write_autostart_entry() {
   mkdir -p "${HOME}/.config/autostart"
   printf '%s\n' "$1" >"${HOME}/.config/autostart/recollindex.desktop"
+}
+
+# Prints a value larger than a pipe buffer (64 KiB on Linux), so a reader that stops at the first
+# match leaves its producer with output it can no longer deliver.
+oversized_value() {
+  head -c "$OVERSIZED_VALUE_BYTES" /dev/zero | tr '\0' 'a'
 }
 
 test_help_exits_successfully() {
@@ -177,6 +184,24 @@ Exec=recollindex -w 60 -m'
   assert_contains "$setup_output" "does not run the indexer with -x" "only the Exec line decides"
 }
 
+test_a_valid_exec_line_counts_even_when_much_more_output_follows_it() {
+  create_sandbox
+  write_autostart_entry "Exec=recollindex -w 60 -m -x
+Exec=$(oversized_value)"
+  run_setup --no-indexer
+  assert_equals 0 "$setup_exit_code" "setup succeeds: ${setup_output}"
+  assert_not_contains "$setup_output" "does not run the indexer with -x" "the first Exec line already has -x"
+}
+
+test_hidden_entries_excluded_early_count_even_when_much_more_output_follows() {
+  create_sandbox
+  write_user_config "skippedNames+ = .*
+skippedNames+ = $(oversized_value)"
+  run_setup --no-indexer --no-autostart
+  assert_equals 0 "$setup_exit_code" "setup succeeds: ${setup_output}"
+  assert_not_contains "$setup_output" "does not exclude hidden files" "the first setting already excludes .*"
+}
+
 test_no_warning_about_the_autostart_entry_when_autostart_is_declined() {
   create_sandbox
   write_autostart_entry 'Exec=recollindex -w 60 -m'
@@ -263,6 +288,8 @@ run_test test_a_clustered_x_flag_counts
 run_test test_an_x_inside_a_path_is_not_the_flag
 run_test test_an_autostart_entry_without_an_exec_line_is_warned_about
 run_test test_an_x_outside_the_exec_line_does_not_count
+run_test test_a_valid_exec_line_counts_even_when_much_more_output_follows_it
+run_test test_hidden_entries_excluded_early_count_even_when_much_more_output_follows
 run_test test_no_warning_about_the_autostart_entry_when_autostart_is_declined
 run_test test_comment_only_config_is_replaced_by_the_template
 run_test test_loose_directory_permissions_are_tightened
