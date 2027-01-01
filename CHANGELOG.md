@@ -5,9 +5,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.1.0] - 2027-01-01
+
 ### Added
 
-- Development dependency installer (`scripts/install-dev-deps.sh`) and prerequisites documentation.
+- Development dependency installer (`scripts/install-dev-deps.sh`) and development documentation.
 - Linting and policy checks through pre-commit (ruff, ShellCheck, shfmt, actionlint, file hygiene, SPDX headers, no lint suppressions, commit message rules), enforced locally and by the Lint workflow in CI.
 - Shared shell helpers in `lib/common.sh`.
 - Dependabot configuration for GitHub Actions and pre-commit hooks, with a 14-day cooldown.
@@ -27,9 +29,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - Release runbook (`docs/RELEASING.md`) and a description of the CI workflows in `docs/ARCHITECTURE.md`.
 - `spelunk-setup` warns when an existing autostart entry does not run the indexer with `-x`, because the indexer then exits on its own on Wayland.
 - Hook pin check (`scripts/check-hook-pins.sh`) with tests, run by the Lint workflow: every hook must be pinned by a full commit SHA whose `# frozen:` tag still points at it.
+- User guide (`README.md`): requirements, install, use, what is indexed, security, troubleshooting and uninstall. It is the only document the package ships.
+- Contributing guide (`CONTRIBUTING.md`): branch flow, merge methods, commit rules and code standards.
+- Documentation tests (`tests/test_documentation.sh`): the shipped README names no repository path and has no relative link, and the developer documents name only files that exist.
 
 ### Changed
 
+- The developer documentation moved from `docs/PREREQUISITES.md` to `docs/DEVELOPMENT.md` and is no longer shipped: the package documents itself through `README.md`, and the security warning of `spelunk-setup` points there.
 - The installer and the package dependencies read the runtime package list from one file, `packaging/runtime-packages.txt`.
 - The `spelunk-setup` security warning names the documentation path of the installed package.
 - Pre-commit hooks are pinned by commit SHA with the tag kept in a `# frozen:` comment; Dependabot updates both together.
