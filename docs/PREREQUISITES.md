@@ -143,3 +143,16 @@ temporary home with stubbed tools.
 
 The Test workflow runs them on every pull request and push. The Package workflow builds the `.deb`
 with a `~dev.<commit>` version suffix, checks it with lintian and uploads it as an artifact.
+
+## Repository administration (maintainer only)
+
+Setting up the branch protection and the release tag rules needs the GitHub CLI, logged in as an
+administrator of the repository:
+
+```bash
+sudo apt install gh
+gh auth login
+```
+
+Then follow "One-time repository setup" in `docs/RELEASING.md`. Nothing else in this project needs
+`gh`, and contributors never run that script.
