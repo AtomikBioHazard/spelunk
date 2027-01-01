@@ -36,7 +36,7 @@ repos:
       - id: shellcheck
 
   - repo: https://github.com/maxwinterstein/shfmt-py
-    rev: 259c873d8ebd3f0c90052cf29b5cb829391bc1b3  # frozen: v4.2.0
+    rev: 245d700036f97a6e7f8710b992e6c7c92f7a8124  # frozen: v4.3.0
     hooks:
       - id: shfmt
         args: [-w]
