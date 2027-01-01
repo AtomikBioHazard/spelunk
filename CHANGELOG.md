@@ -35,6 +35,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - Pre-commit hooks are pinned by commit SHA with the tag kept in a `# frozen:` comment; Dependabot updates both together.
 - The gitleaks scanner is pinned in `tools/gitleaks/Dockerfile` and updated by Dependabot, replacing a checksum-pinned download that could only be updated by hand.
 - Commit messages are checked by a tested script instead of inline workflow code, and the Dependabot exemption follows the author of the pull request, not the actor of the last push.
+- `spelunk-setup` no longer feeds `grep -q` through a pipe (ShellCheck 0.12, SC2337): a valid autostart entry could be reported as missing `-x` when more output followed its first `Exec` line. The test harness copies with the portable `cp -R`.
 
 ### Security
 
