@@ -22,6 +22,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - Release pipeline: a promotion workflow that opens the `qa` to `main` pull request, and a Release workflow that verifies the tag, runs the tests, builds and lints the package and publishes a GitHub Release with the `.deb`, checksums and notes from the changelog.
 - Secrets workflow: a full-history scan with gitleaks.
 - `scripts/run-gitleaks.sh` with tests: the same scan locally or in CI, refusing an image that is not pinned by tag and digest.
+- `scripts/protect-branches.sh` with tests: applies the branch protection and the immutable release tags to a repository, with `--dry-run`. The required checks live in `.github/required-checks.txt`, and a test keeps them equal to the workflow job ids.
 - Release scripts with tests: `release-notes.sh`, `verify-release.sh`, `open-promotion-pr.sh` and `check-commit-messages.sh`.
 - Release runbook (`docs/RELEASING.md`) and a description of the CI workflows in `docs/ARCHITECTURE.md`.
 - `spelunk-setup` warns when an existing autostart entry does not run the indexer with `-x`, because the indexer then exits on its own on Wayland.
