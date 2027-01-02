@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: MIT
 # Runs the commit-message hooks (Conventional Commits, single line) on every non-merge commit in a
 # range, so a contributor who skipped the local hooks is still caught in CI. Reports every bad commit,
-# not just the first one.
+# not just the first one. Commits authored by Dependabot are judged on their subject line only:
+# GitHub adds attribution trailers to the squash commits of its pull requests.
 # Usage: scripts/check-commit-messages.sh BASE HEAD
 set -euo pipefail
 
@@ -14,6 +15,7 @@ source "${SCRIPT_DIRECTORY}/../lib/common.sh"
 REPOSITORY_ROOT="$(cd "${SCRIPT_DIRECTORY}/.." && pwd)"
 readonly REPOSITORY_ROOT
 readonly SHORT_HASH_LENGTH=7
+readonly DEPENDABOT_AUTHOR="dependabot[bot]"
 
 base="${1:-}"
 head="${2:-}"
@@ -31,7 +33,9 @@ checked=0
 failed=0
 while IFS= read -r commit; do
   checked=$((checked + 1))
-  git log -1 --format=%B "$commit" >"$message_file"
+  message_format="%B"
+  [[ "$(git log -1 --format=%an "$commit")" == "$DEPENDABOT_AUTHOR" ]] && message_format="%s"
+  git log -1 --format="$message_format" "$commit" >"$message_file"
   print_step "Checking ${commit:0:SHORT_HASH_LENGTH}: $(git log -1 --format=%s "$commit")"
   if ! pre-commit run --hook-stage commit-msg --commit-msg-filename "$message_file"; then
     failed=$((failed + 1))
