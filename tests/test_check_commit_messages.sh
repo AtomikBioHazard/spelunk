@@ -81,6 +81,46 @@ test_the_whole_message_reaches_the_hooks_including_the_body() {
   assert_contains "$(checked_messages)" "the body text" "a body-checking hook can see the body"
 }
 
+commit_as_dependabot() {
+  printf '%s\n' "$1" >>"${FIXTURE}/file.txt"
+  git -C "$FIXTURE" add -A
+  GIT_AUTHOR_NAME="dependabot[bot]" git -C "$FIXTURE" commit -q -m "$1" -m "Signed-off-by: dependabot[bot]"
+}
+
+test_a_dependabot_commit_is_judged_on_its_subject_only() {
+  create_sandbox
+  commit_as_dependabot "chore: bump a hook"
+  run_check "$BASE_COMMIT" HEAD
+  assert_equals 0 "$check_exit_code" "the trailers are tolerated: ${check_output}"
+  assert_contains "$(checked_messages)" "chore: bump a hook" "the subject reached the hooks"
+  assert_not_contains "$(checked_messages)" "Signed-off-by" "the trailers did not"
+}
+
+test_a_dependabot_commit_with_a_bad_subject_is_still_reported() {
+  create_sandbox
+  commit_as_dependabot "BAD subject"
+  run_check "$BASE_COMMIT" HEAD
+  assert_equals 1 "$check_exit_code" "the subject is still checked"
+}
+
+test_a_body_from_anyone_else_is_still_checked() {
+  create_sandbox
+  printf 'change\n' >>"${FIXTURE}/file.txt"
+  git -C "$FIXTURE" add -A
+  git -C "$FIXTURE" commit -q -m "feat: with a body" -m "BAD body"
+  run_check "$BASE_COMMIT" HEAD
+  assert_equals 1 "$check_exit_code" "a human commit keeps the single-line rule"
+}
+
+test_only_the_author_counts_not_the_committer() {
+  create_sandbox
+  printf 'change\n' >>"${FIXTURE}/file.txt"
+  git -C "$FIXTURE" add -A
+  GIT_COMMITTER_NAME="dependabot[bot]" git -C "$FIXTURE" commit -q -m "feat: with a body" -m "BAD body"
+  run_check "$BASE_COMMIT" HEAD
+  assert_equals 1 "$check_exit_code" "a human author keeps the single-line rule whoever commits"
+}
+
 test_an_empty_range_is_fine() {
   create_sandbox
   run_check "$BASE_COMMIT" HEAD
@@ -99,6 +139,10 @@ run_test test_good_messages_pass
 run_test test_every_bad_message_is_reported_not_just_the_first
 run_test test_merge_commits_are_not_checked
 run_test test_the_whole_message_reaches_the_hooks_including_the_body
+run_test test_a_dependabot_commit_is_judged_on_its_subject_only
+run_test test_a_dependabot_commit_with_a_bad_subject_is_still_reported
+run_test test_a_body_from_anyone_else_is_still_checked
+run_test test_only_the_author_counts_not_the_committer
 run_test test_an_empty_range_is_fine
 run_test test_missing_arguments_are_reported
 finish_tests
