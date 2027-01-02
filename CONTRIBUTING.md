@@ -35,7 +35,8 @@ How a pull request is merged depends on what it is:
 - Put the message in single quotes: `git commit -m 'fix: keep the indexer running'`. In double
   quotes, bash treats a `!` (as in `Pop!_OS`) as history expansion and fails.
 - The exception is a Dependabot squash merge: GitHub adds attribution trailers to its message, and
-  Dependabot pull requests are exempt from the commit-message check for that reason.
+  Dependabot pull requests are exempt from the commit-message check for that reason, and in any
+  other pull request (a promotion, for one) its commits are judged on their subject line only.
 
 Both rules are enforced twice: locally by hooks, and in CI on every commit of a pull request.
 `--no-verify` only skips the local check.
