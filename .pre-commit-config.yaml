@@ -1,0 +1,81 @@
+# Run every check:      pre-commit run --all-files
+# Enable on each clone: pre-commit install   (installs the pre-commit and commit-msg hooks)
+# Hooks are pinned by commit SHA, with the tag kept in the "# frozen:" comment, so a tag moved upstream cannot change
+# what runs. Dependabot updates both together; scripts/check-hook-pins.sh checks that they agree.
+minimum_pre_commit_version: "3.0.0"
+default_install_hook_types: [pre-commit, commit-msg]
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c  # frozen: v6.0.0
+    hooks:
+      - id: no-commit-to-branch
+        args: [--branch, main, --branch, develop, --branch, qa]
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+        args: [--fix=no]
+      - id: check-yaml
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: check-case-conflict
+      - id: check-added-large-files
+      - id: check-executables-have-shebangs
+      - id: check-shebang-scripts-are-executable
+      - id: detect-private-key
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: 580f4ecf88124e8226fb96231fe92f115d14b339  # frozen: v0.17.8
+    hooks:
+      - id: ruff-check
+      - id: ruff-format
+
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: 8dc88d495a00d8777322d609d3bbeb32fe16bfda  # frozen: v0.12.0.1
+    hooks:
+      - id: shellcheck
+
+  - repo: https://github.com/maxwinterstein/shfmt-py
+    rev: 245d700036f97a6e7f8710b992e6c7c92f7a8124  # frozen: v4.3.0
+    hooks:
+      - id: shfmt
+        args: [-w]
+
+  - repo: https://github.com/Mateusz-Grzelinski/actionlint-py
+    rev: 805f85e558841bf4d852335e036b33d2b26be1cc  # frozen: v1.7.12.25
+    hooks:
+      - id: actionlint
+
+  - repo: https://github.com/python-jsonschema/check-jsonschema
+    rev: 5cd68003238a7d47422b94d96a5fa492667cc92c  # frozen: 0.40.0
+    hooks:
+      - id: check-dependabot
+
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: 33b50eb042bee26eac0ee96ad84aa9c1b4dccdd8  # frozen: v4.5.0
+    hooks:
+      - id: conventional-pre-commit
+        stages: [commit-msg]
+        args: [feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert]
+
+  - repo: local
+    hooks:
+      - id: single-line-commit-message
+        name: commit message must be a single line
+        entry: scripts/check-commit-message.sh
+        language: script
+        stages: [commit-msg]
+
+      - id: spdx-license-header
+        name: shell and python files must carry an SPDX license identifier in their first lines
+        language: pygrep
+        entry: '\A(?!(?:[^\n]*\n){0,2}[^\n]*SPDX-License-Identifier: MIT)'
+        args: [--multiline]
+        types_or: [shell, python]
+
+      - id: no-lint-suppressions
+        name: lint rules are fixed, never suppressed
+        language: pygrep
+        entry: '#\s*(noqa|type:\s*ignore|shellcheck\s+disable|fmt:\s*(off|skip))|ruff:\s*noqa|per-file-ignores|^\s*(ignore|extend-ignore|disable)\s*='
+        types: [text]
+        files: '(\.(sh|py|toml)|\.shellcheckrc)$'

@@ -1,0 +1,50 @@
+name: Lint
+
+on:
+  pull_request:
+    branches: [develop, qa, main]
+  push:
+    branches: [develop, qa, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pre-commit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      # Direct commits to protected branches are blocked locally; CI runs on those branches by design.
+      SKIP: no-commit-to-branch
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Same package and version a contributor gets on Pop!_OS 24.04.
+      - name: Install pre-commit
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pre-commit
+
+      - name: Run all checks
+        run: pre-commit run --all-files --show-diff-on-failure
+
+      # The commit SHA is what runs and the comment is what reviewers read: they must agree.
+      - name: Check that the hook pins match their tags
+        run: ./scripts/check-hook-pins.sh
+
+      # Dependabot commits carry release notes in their body, so pull requests it opened are exempt;
+      # they are squash-merged with the PR title only. The exemption follows the author of the pull
+      # request, which never changes, and not the actor of the last push, which does.
+      - name: Check commit messages
+        if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: ./scripts/check-commit-messages.sh "$BASE_SHA" "$HEAD_SHA"
